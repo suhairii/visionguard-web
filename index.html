@@ -30,15 +30,15 @@
   html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:var(--font-display);-webkit-font-smoothing:antialiased}
 
   .shell{min-height:100dvh;display:grid;grid-template-rows:64px 1fr}
-  .topbar{background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:264px 1fr auto;align-items:stretch;position:sticky;top:0;z-index:30}
-  .brand-cell{padding:0 22px;border-right:1px solid var(--line);display:flex;align-items:center;gap:12px}
-  .aperture{width:24px;height:24px;border:1.5px solid var(--ink);display:grid;place-items:center;flex-shrink:0}
+  .topbar{background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:230px 1fr auto;align-items:stretch;position:sticky;top:0;z-index:30}
+  .brand-cell{padding:0 16px;border-right:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .aperture{width:22px;height:22px;border:1.5px solid var(--ink);display:grid;place-items:center;flex-shrink:0}
   .aperture::before{content:"";width:7px;height:7px;background:var(--ink);display:block}
-  .brand-name{font-weight:700;font-size:14.5px;letter-spacing:0.08em;text-transform:uppercase}
-  .brand-ver{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:0.06em}
+  .brand-name{font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase}
+  .brand-ver{font-family:var(--font-mono);font-size:9px;color:var(--ink-3);letter-spacing:0.05em}
 
-  .nav-strip{display:flex;align-items:stretch;padding:0 10px;gap:2px;overflow-x:auto}
-  .nav-item{background:transparent;border:none;border-bottom:2px solid transparent;padding:0 15px;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;transition:color .15s,border-color .15s}
+  .nav-strip{display:flex;align-items:stretch;padding:0 6px;gap:0;overflow-x:auto}
+  .nav-item{background:transparent;border:none;border-bottom:2px solid transparent;padding:0 11px;font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:color .15s,border-color .15s}
   .nav-item .idx{color:var(--ink-3);font-size:9.5px}
   .nav-item:hover{color:var(--ink)}
   .nav-item.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
@@ -78,7 +78,8 @@
   .m-val.err{color:var(--err)}.m-val.warn{color:var(--warn)}.m-val.ok{color:var(--ok)}
   .m-foot{font-family:var(--font-mono);font-size:11px;color:var(--ink-2)}
 
-  .cam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .cam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  @media(max-width:1280px){.cam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .cam-unit{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column}
   .cam-bar{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
   .cam-id{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
@@ -232,14 +233,14 @@
         <article class="cam-unit">
           <div class="cam-bar">
             <div>
-              <div class="cam-id" data-i18n="cam1_title">CAM-01 // WAREHOUSE BAY</div>
-              <div class="cam-sub" data-i18n="cam1_sub">D-FINE Transformer — Box Counting &amp; Placement Zone Compliance</div>
+              <div class="cam-id" data-i18n="cam1_title">CAM-01 // BOX COUNTING</div>
+              <div class="cam-sub" data-i18n="cam1_sub">D-FINE Transformer — High-Density Cardboard Box Counter</div>
             </div>
             <span id="lbadge-cam_gudang" class="tag idle">INITIALIZING</span>
           </div>
           <div class="viewport">
-            <img id="lfeed-cam_gudang" alt="CAM-01 Warehouse Bay" />
-            <div class="vp-hud">REC · CAM-01 // D-FINE TRANSFORMER</div>
+            <img id="lfeed-cam_gudang" alt="CAM-01 Box Counting" />
+            <div class="vp-hud">REC · CAM-01 // BOX COUNTING</div>
             <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
             <span class="reticle r-bl"></span><span class="reticle r-br"></span>
           </div>
@@ -249,14 +250,31 @@
         <article class="cam-unit">
           <div class="cam-bar">
             <div>
-              <div class="cam-id" data-i18n="cam2_title">CAM-02 // WORKFLOOR SECTOR</div>
+              <div class="cam-id" data-i18n="cam_p_title">CAM-02 // PLACEMENT COMPLIANCE</div>
+              <div class="cam-sub" data-i18n="cam_p_sub">D-FINE Transformer — Floor Bay &amp; Restricted Aisle Audit</div>
+            </div>
+            <span id="lbadge-cam_peletakan" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="viewport">
+            <img id="lfeed-cam_peletakan" alt="CAM-02 Placement Compliance" />
+            <div class="vp-hud">REC · CAM-02 // PLACEMENT ZONES</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="lmeta-cam_peletakan"></div>
+        </article>
+
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id" data-i18n="cam2_title">CAM-03 // PPE SAFETY</div>
               <div class="cam-sub" data-i18n="cam2_sub">Hardhat &amp; High-Visibility Safety Vest Compliance</div>
             </div>
             <span id="lbadge-cam_apd" class="tag idle">INITIALIZING</span>
           </div>
           <div class="viewport">
-            <img id="lfeed-cam_apd" alt="CAM-02 Workfloor Sector" />
-            <div class="vp-hud">REC · CAM-02 // PPE_MANDATORY_ZONE</div>
+            <img id="lfeed-cam_apd" alt="CAM-03 PPE Safety" />
+            <div class="vp-hud">REC · CAM-03 // PPE_MANDATORY_ZONE</div>
             <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
             <span class="reticle r-bl"></span><span class="reticle r-br"></span>
           </div>
@@ -281,15 +299,15 @@
         <article class="cam-unit">
           <div class="cam-bar">
             <div>
-              <div class="cam-id">CAM-01 // D-FINE TRANSFORMER (NON-YOLO)</div>
-              <div class="cam-sub" data-i18n="ai_cam1_sub">Objects365 End-to-End Transformer + Shapely Polygon Rules</div>
+              <div class="cam-id">CAM-01 // BOX COUNTING (D-FINE)</div>
+              <div class="cam-sub" data-i18n="ai_cam1_sub">Objects365 End-to-End Transformer Counter</div>
             </div>
             <span id="abadge-cam_gudang" class="tag idle">INITIALIZING</span>
           </div>
           <div class="scenario-strip" id="pills-cam_gudang"></div>
           <div class="viewport">
             <img id="afeed-cam_gudang" alt="AI CAM-01" />
-            <div class="vp-hud">D-FINE-S TRANSFORMER // BOX + ZONE</div>
+            <div class="vp-hud">D-FINE-S TRANSFORMER // COUNTING</div>
             <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
             <span class="reticle r-bl"></span><span class="reticle r-br"></span>
           </div>
@@ -299,14 +317,32 @@
         <article class="cam-unit">
           <div class="cam-bar">
             <div>
-              <div class="cam-id">CAM-02 // PPE SAFETY ENGINE</div>
+              <div class="cam-id">CAM-02 // PLACEMENT AUDIT (D-FINE)</div>
+              <div class="cam-sub" data-i18n="cam_p_sub">Floor Bay Footprint &amp; Restricted Aisle Rules</div>
+            </div>
+            <span id="abadge-cam_peletakan" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="scenario-strip" id="pills-cam_peletakan"></div>
+          <div class="viewport">
+            <img id="afeed-cam_peletakan" alt="AI CAM-02" />
+            <div class="vp-hud">D-FINE-S TRANSFORMER // PLACEMENT</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="ameta-cam_peletakan"></div>
+        </article>
+
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id">CAM-03 // PPE SAFETY ENGINE</div>
               <div class="cam-sub" data-i18n="ai_cam2_sub">Hardhat &amp; Safety Vest Verification</div>
             </div>
             <span id="abadge-cam_apd" class="tag idle">INITIALIZING</span>
           </div>
           <div class="scenario-strip" id="pills-cam_apd"></div>
           <div class="viewport">
-            <img id="afeed-cam_apd" alt="AI CAM-02" />
+            <img id="afeed-cam_apd" alt="AI CAM-03" />
             <div class="vp-hud">PPE ENGINE // SAFETY COMPLIANCE</div>
             <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
             <span class="reticle r-bl"></span><span class="reticle r-br"></span>
@@ -325,8 +361,8 @@
         </div>
         <div class="actions">
           <select class="ctrl" id="ze-cam" onchange="loadZoneEditor()">
-            <option value="cam_gudang">CAM-01 // WAREHOUSE BAY</option>
-            <option value="cam_apd">CAM-02 // WORKFLOOR PPE</option>
+            <option value="cam_peletakan">CAM-02 // PLACEMENT COMPLIANCE</option>
+            <option value="cam_apd">CAM-03 // PPE SAFETY</option>
           </select>
           <button class="btn" onclick="refreshZoneFrame()" data-i18n="btn_refresh_frame">Refresh Frame</button>
           <button class="btn solid" onclick="saveZones()" data-i18n="btn_save_zones">Save &amp; Hot-Reload</button>
@@ -374,8 +410,9 @@
         <div class="actions">
           <select class="ctrl" id="f-cam" onchange="loadReports()">
             <option value="" data-i18n="opt_all_cams">All Cameras</option>
-            <option value="cam_gudang">CAM-01 (Warehouse Bay)</option>
-            <option value="cam_apd">CAM-02 (Workfloor PPE)</option>
+            <option value="cam_peletakan">CAM-02 (Placement Bay)</option>
+            <option value="cam_apd">CAM-03 (Workfloor PPE)</option>
+            <option value="cam_gudang">CAM-01 (Box Counting)</option>
           </select>
           <select class="ctrl" id="f-type" onchange="loadReports()">
             <option value="" data-i18n="opt_all_types">All Incident Types</option>
@@ -537,8 +574,9 @@ const I18N = {
     kpi_feeds:"Active Optical Feeds", kpi_feeds_sub:"D-FINE Transformer + YOLO PPE",
     kpi_viol:"Logged Violations", kpi_viol_sub:"PPE & Zone Misplacement",
     kpi_boxes:"Boxes In Frame", kpi_comp:"Compliance Index", kpi_comp_sub:"Real-time operational adherence",
-    cam1_title:"CAM-01 // WAREHOUSE BAY", cam1_sub:"D-FINE Transformer — Box Counting & Placement Zone Compliance",
-    cam2_title:"CAM-02 // WORKFLOOR SECTOR", cam2_sub:"Hardhat & High-Visibility Safety Vest Compliance",
+    cam1_title:"CAM-01 // BOX COUNTING", cam1_sub:"D-FINE Transformer — High-Density Cardboard Box Counter",
+    cam_p_title:"CAM-02 // PLACEMENT COMPLIANCE", cam_p_sub:"D-FINE Transformer — Floor Bay & Restricted Aisle Audit",
+    cam2_title:"CAM-03 // PPE SAFETY", cam2_sub:"Hardhat & High-Visibility Safety Vest Compliance",
     eyebrow_ai:"02 / MULTI-SCENARIO INFERENCE SANDBOX", title_ai:"AI Vision Inspector", hint_select_vid:"SELECT LIVE VIDEO STREAM PER CHANNEL",
     ai_cam1_sub:"Objects365 End-to-End Transformer + Shapely Polygon Rules", ai_cam2_sub:"Hardhat & Safety Vest Verification",
     eyebrow_zones:"03 / INTERACTIVE POLYGON CALIBRATION", title_zones:"Interactive Zone Editor",
@@ -573,8 +611,9 @@ const I18N = {
     kpi_feeds:"Kamera Optik Aktif", kpi_feeds_sub:"D-FINE Transformer + YOLO APD",
     kpi_viol:"Total Pelanggaran", kpi_viol_sub:"Pelanggaran APD & Salah Letak",
     kpi_boxes:"Kardus Terdeteksi", kpi_comp:"Indeks Kepatuhan", kpi_comp_sub:"Rasio kepatuhan operasional live",
-    cam1_title:"CAM-01 // AREA GUDANG", cam1_sub:"D-FINE Transformer — Counting Kardus & Validasi Zona Peletakan",
-    cam2_title:"CAM-02 // AREA KERJA", cam2_sub:"Deteksi Kelengkapan Helm & Rompi Safety (APD)",
+    cam1_title:"CAM-01 // COUNTING KARDUS", cam1_sub:"D-FINE Transformer — Penghitung Kardus Kepadatan Tinggi",
+    cam_p_title:"CAM-02 // VALIDASI PELETAKAN", cam_p_sub:"D-FINE Transformer — Audit Zona Garis Kuning & Jalur Forklift",
+    cam2_title:"CAM-03 // KESELAMATAN APD", cam2_sub:"Deteksi Kelengkapan Helm & Rompi Safety (APD)",
     eyebrow_ai:"02 / SANDBOX INFERENSI MULTI-SKENARIO", title_ai:"AI Vision Inspector", hint_select_vid:"PILIH STREAM VIDEO LIVE PER KAMERA",
     ai_cam1_sub:"Transformer Objects365 End-to-End + Aturan Poligon Shapely", ai_cam2_sub:"Verifikasi Helm & Rompi Keselamatan",
     eyebrow_zones:"03 / KALIBRASI POLIGON INTERAKTIF", title_zones:"Editor Zona Interaktif",
@@ -630,10 +669,12 @@ let RAW_MODE = false;
 
 function initStreams(){
   document.getElementById('api-input').value = API_BASE;
-  document.getElementById('lfeed-cam_gudang').src = apiUrl('/stream/cam_gudang?raw=' + (RAW_MODE ? 1 : 0));
-  document.getElementById('lfeed-cam_apd').src = apiUrl('/stream/cam_apd?raw=' + (RAW_MODE ? 1 : 0));
-  document.getElementById('afeed-cam_gudang').src = apiUrl('/stream/cam_gudang');
-  document.getElementById('afeed-cam_apd').src = apiUrl('/stream/cam_apd');
+  for(const c of ['cam_gudang','cam_peletakan','cam_apd']){
+    const lf = document.getElementById('lfeed-'+c);
+    const af = document.getElementById('afeed-'+c);
+    if(lf) lf.src = apiUrl(`/stream/${c}?raw=` + (RAW_MODE ? 1 : 0));
+    if(af) af.src = apiUrl(`/stream/${c}`);
+  }
 }
 
 function saveApiBase(){
@@ -662,8 +703,10 @@ function switchView(id, btn){
 function toggleRawMode(){
   RAW_MODE = !RAW_MODE;
   document.getElementById('btn-raw-toggle').textContent = RAW_MODE ? t('overlay_off') : t('overlay_on');
-  document.getElementById('lfeed-cam_gudang').src = apiUrl('/stream/cam_gudang?raw=' + (RAW_MODE ? 1 : 0) + '&t=' + Date.now());
-  document.getElementById('lfeed-cam_apd').src = apiUrl('/stream/cam_apd?raw=' + (RAW_MODE ? 1 : 0) + '&t=' + Date.now());
+  for(const c of ['cam_gudang','cam_peletakan','cam_apd']){
+    const lf = document.getElementById('lfeed-'+c);
+    if(lf) lf.src = apiUrl(`/stream/${c}?raw=` + (RAW_MODE ? 1 : 0) + '&t=' + Date.now());
+  }
 }
 
 function renderPills(cam){
@@ -681,7 +724,7 @@ function renderPills(cam){
 async function loadDatasets(){
   try{
     DATASETS = await (await fetch(apiUrl('/api/datasets'))).json();
-    renderPills('cam_gudang'); renderPills('cam_apd');
+    renderPills('cam_gudang'); renderPills('cam_peletakan'); renderPills('cam_apd');
   }catch(e){}
 }
 
@@ -694,11 +737,17 @@ async function switchSource(cam, val){
 }
 
 function statusMeta(st){
+  if(st === 'COUNTING') return {cls:'tag ok', txt:LANG==='id'?'COUNTING AKTIF':'ACTIVE COUNT'};
   if(st === 'VALID') return {cls:'tag ok', txt:t('st_valid')};
   if(st === 'COMPLIANT') return {cls:'tag ok', txt:t('st_comp')};
   if(st === 'MISPLACED') return {cls:'tag err', txt:t('st_misp')};
   if(st === 'APD_VIOLATION') return {cls:'tag err', txt:t('st_ppev')};
   return {cls:'tag idle', txt: t('st_idle')};
+}
+function camLabel(k){
+  if(k === 'cam_gudang') return 'CAM-01 // COUNTING';
+  if(k === 'cam_peletakan') return 'CAM-02 // PLACEMENT';
+  return 'CAM-03 // PPE SAFETY';
 }
 
 function fmtTime(iso){
@@ -893,7 +942,7 @@ async function loadReports(){
         const sum = e.summary || {};
         const det = Array.isArray(sum.details) ? sum.details.join(' · ') : (sum.per_class ? JSON.stringify(sum.per_class) : '—');
         const clsLbl = e.event_type === 'APD_VIOLATION' ? t('inc_ppe') : t('inc_plc');
-        const chLbl = e.camera === 'cam_gudang' ? 'CAM-01 // WAREHOUSE' : 'CAM-02 // WORKFLOOR';
+        const chLbl = camLabel(e.camera);
         const sm = statusMeta(e.status);
         const snapUrl = apiUrl(e.snapshot);
         return `<tr>
@@ -925,7 +974,7 @@ async function loadSystemHealth(){
       const ncam = nvr.cameras?.[k] || {};
       const sm = statusMeta(v.status);
       return `<tr>
-        <td class="mono"><strong>${k === 'cam_gudang' ? 'CAM-01 // WAREHOUSE' : 'CAM-02 // WORKFLOOR'}</strong></td>
+        <td class="mono"><strong>${camLabel(k)}</strong></td>
         <td class="mono">${v.engine || 'ONNX'}</td>
         <td class="mono">${v.source}</td>
         <td class="mono">${ncam.camera_fps ?? '—'} FPS</td>
@@ -956,7 +1005,13 @@ async function refreshLive(){
         const m = document.getElementById(p+'meta-'+k);
         if(b){ b.textContent = sm.txt; b.className = sm.cls; }
         if(m){
-          if(v.mode === 'inventory_placement'){
+          if(v.mode === 'counting'){
+            m.innerHTML = `
+              <div class="t-cell"><div class="t-k">${t('t_boxes')}</div><div class="t-v">${v.smoothed_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">RAW</div><div class="t-v">${v.raw_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">PEAK</div><div class="t-v">${v.peak_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">${t('t_infer')}</div><div class="t-v">${v.inference_ms} ms</div></div>`;
+          } else if(v.mode === 'inventory_placement'){
             m.innerHTML = `
               <div class="t-cell"><div class="t-k">${t('t_boxes')}</div><div class="t-v">${v.smoothed_count??0}</div></div>
               <div class="t-cell"><div class="t-k">${t('t_valid')}</div><div class="t-v">${v.valid_count??0}</div></div>
