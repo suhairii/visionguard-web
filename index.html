@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VISIONGUARD — Autonomous Industrial Vision OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="./config.js"></script>
+<style>
+  :root{
+    --ground:#F4F3EF;
+    --paper:#FFFFFF;
+    --ink:#0D0E10;
+    --ink-2:#4B4D52;
+    --ink-3:#8A8C91;
+    --line:#DEDCD4;
+    --line-strong:#C8C5BA;
+    --ok:#0A7B4F;
+    --ok-bg:#EBF7F1;
+    --err:#D92D20;
+    --err-bg:#FDECEC;
+    --warn:#B55E06;
+    --warn-bg:#FEF5E7;
+    --font-display:'Space Grotesk',system-ui,-apple-system,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:var(--font-display);-webkit-font-smoothing:antialiased}
+
+  .shell{min-height:100dvh;display:grid;grid-template-rows:64px 1fr}
+  .topbar{background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:280px 1fr auto;align-items:stretch;position:sticky;top:0;z-index:30}
+  .brand-cell{padding:0 24px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand-mark{display:flex;align-items:center;gap:12px}
+  .aperture{width:26px;height:26px;border:1.5px solid var(--ink);position:relative;display:grid;place-items:center}
+  .aperture::before{content:"";width:8px;height:8px;background:var(--ink);display:block}
+  .brand-name{font-weight:700;font-size:15px;letter-spacing:0.08em;text-transform:uppercase}
+  .brand-ver{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);letter-spacing:0.06em}
+
+  .nav-strip{display:flex;align-items:stretch;padding:0 12px;gap:4px;overflow-x:auto}
+  .nav-item{background:transparent;border:none;border-bottom:2px solid transparent;padding:0 18px;font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:color .15s,border-color .15s}
+  .nav-item .idx{color:var(--ink-3);font-size:10px}
+  .nav-item:hover{color:var(--ink)}
+  .nav-item.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .nav-item.active .idx{color:var(--ink)}
+
+  .status-cell{padding:0 24px;border-left:1px solid var(--line);display:flex;align-items:center;gap:18px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em}
+  .live-indicator{display:inline-flex;align-items:center;gap:7px;color:var(--ok);font-weight:600}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .clock{color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+  .stage{max-width:1560px;width:100%;margin:0 auto;padding:28px 32px 48px}
+  .view{display:none;animation:fadeUp .22s ease-out}
+  .view.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+  .h-display{margin:0;font-size:32px;font-weight:600;letter-spacing:-0.03em;line-height:1.08}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  .btn{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{border-color:var(--ink);background:var(--ground)}
+  .btn.solid{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.solid:hover{background:#23252A}
+  select.ctrl,input.ctrl{font-family:var(--font-mono);font-size:11px;letter-spacing:0.04em;padding:10px 14px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+  select.ctrl{text-transform:uppercase;cursor:pointer}
+
+  .metric-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--line);margin-bottom:24px}
+  .metric-cell{padding:22px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;min-height:132px}
+  .metric-cell:last-child{border-right:none}
+  .m-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3)}
+  .m-val{font-size:44px;font-weight:600;letter-spacing:-0.04em;line-height:1;margin:14px 0 10px;font-variant-numeric:tabular-nums}
+  .m-val.err{color:var(--err)}
+  .m-val.warn{color:var(--warn)}
+  .m-val.ok{color:var(--ok)}
+  .m-foot{font-family:var(--font-mono);font-size:11px;color:var(--ink-2)}
+
+  .cam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .cam-unit{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column}
+  .cam-bar{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .cam-id{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
+  .cam-sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+
+  .tag{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:5px 10px;border:1px solid transparent}
+  .tag.ok{background:var(--ok-bg);color:var(--ok);border-color:#BFE8D4}
+  .tag.err{background:var(--err-bg);color:var(--err);border-color:#F7C2BF}
+  .tag.idle{background:var(--ground);color:var(--ink-2);border-color:var(--line)}
+
+  .viewport{position:relative;background:#0B0C0E;aspect-ratio:16/9;overflow:hidden}
+  .viewport img{width:100%;height:100%;object-fit:contain;display:block}
+  .reticle{position:absolute;width:12px;height:12px;pointer-events:none;border-color:rgba(255,255,255,.55);border-style:solid;border-width:0}
+  .r-tl{top:12px;left:12px;border-top-width:1.5px;border-left-width:1.5px}
+  .r-tr{top:12px;right:12px;border-top-width:1.5px;border-right-width:1.5px}
+  .r-bl{bottom:12px;left:12px;border-bottom-width:1.5px;border-left-width:1.5px}
+  .r-br{bottom:12px;right:12px;border-bottom-width:1.5px;border-right-width:1.5px}
+  .vp-hud{position:absolute;top:12px;left:30px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;color:rgba(255,255,255,.78);background:rgba(11,12,14,.62);padding:3px 8px;pointer-events:none}
+
+  .scenario-strip{display:flex;align-items:center;gap:0;border-bottom:1px solid var(--line);background:var(--ground);overflow-x:auto}
+  .sc-btn{background:transparent;border:none;border-right:1px solid var(--line);padding:9px 14px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.04em;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:all .15s}
+  .sc-btn:hover{background:var(--paper);color:var(--ink)}
+  .sc-btn.active{background:var(--ink);color:#fff;font-weight:600}
+
+  .telemetry-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+  .t-cell{padding:11px 14px;border-right:1px solid var(--line);font-family:var(--font-mono)}
+  .t-cell:last-child{border-right:none}
+  .t-k{font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3)}
+  .t-v{font-size:13.5px;font-weight:600;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .block{background:var(--paper);border:1px solid var(--line);margin-bottom:20px}
+  .block-head{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .block-title{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+  .block-body{padding:22px}
+
+  .chart-grid{display:flex;align-items:flex-end;gap:18px;height:200px;padding:12px 6px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .bar-col{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bar-stack{width:36px;display:flex;flex-direction:column-reverse;background:var(--ground);overflow:hidden}
+  .bar-apd{background:var(--err)}
+  .bar-plc{background:var(--warn)}
+  .bar-val{font-family:var(--font-mono);font-size:11px;font-weight:600}
+  .bar-lbl{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);padding-bottom:8px}
+  .legend{display:flex;gap:22px;padding-top:14px;font-family:var(--font-mono);font-size:11px;color:var(--ink-2)}
+  .swatch{width:10px;height:10px;display:inline-block;margin-right:7px;vertical-align:middle}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--ground)}
+  td{padding:13px 18px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  tbody tr:hover{background:#FAF9F6}
+  .mono{font-family:var(--font-mono);font-size:12px}
+
+  .modal{position:fixed;inset:0;background:rgba(13,14,16,.78);display:none;align-items:center;justify-content:center;z-index:60;padding:24px}
+  .modal.open{display:flex}
+  .modal-box{background:var(--paper);border:1px solid var(--ink);max-width:920px;width:100%;overflow:hidden}
+  .modal-top{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .modal-img-wrap{background:#0B0C0E;padding:16px;text-align:center}
+  .modal-img-wrap img{max-width:100%;max-height:72vh;display:inline-block}
+
+  @media(max-width:1080px){
+    .topbar{grid-template-columns:1fr;height:auto}
+    .brand-cell,.status-cell{border:none;padding:12px 18px}
+    .brand-cell{border-bottom:1px solid var(--line)}
+    .metric-strip{grid-template-columns:repeat(2,1fr)}
+    .metric-cell{border-bottom:1px solid var(--line)}
+    .cam-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .stage{padding:18px 14px}
+    .metric-strip{grid-template-columns:1fr}
+    .telemetry-row{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand-cell">
+      <div class="brand-mark">
+        <div class="aperture"></div>
+        <div>
+          <div class="brand-name" id="brand-name">VISIONGUARD</div>
+          <div class="brand-ver" id="brand-sub">AUTONOMOUS INDUSTRIAL VISION OS</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-strip">
+      <button class="nav-item active" data-view="live" onclick="switchView('live', this)"><span class="idx">01</span> Live Surveillance</button>
+      <button class="nav-item" data-view="ai" onclick="switchView('ai', this)"><span class="idx">02</span> AI Vision Lab</button>
+      <button class="nav-item" data-view="reports" onclick="switchView('reports', this)"><span class="idx">03</span> Violation Ledger</button>
+      <button class="nav-item" data-view="system" onclick="switchView('system', this)"><span class="idx">04</span> System Telemetry</button>
+    </nav>
+    <div class="status-cell">
+      <span class="live-indicator" id="engine-pill"><span class="pulse"></span>ENGINE ONLINE</span>
+      <span class="clock" id="utc-clock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section id="view-live" class="view active">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">01 / OPTICAL SURVEILLANCE MATRIX</div>
+          <h1 class="h-display">Live Facility Monitoring</h1>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-raw-toggle" onclick="toggleRawMode()">Overlay: AI Active</button>
+          <button class="btn solid" onclick="switchView('reports', document.querySelector('[data-view=reports]'))">Open Violation Ledger</button>
+        </div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="metric-cell">
+          <div class="m-top"><span>Active Optical Feeds</span><span>NVR</span></div>
+          <div class="m-val" id="live-cams">02</div>
+          <div class="m-foot">Hardware VAAPI + OpenVINO</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Logged Violations</span><span>TOTAL</span></div>
+          <div class="m-val err" id="live-total-viol">0</div>
+          <div class="m-foot">PPE &amp; Zone Misplacement</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Boxes In Frame</span><span>CAM-01</span></div>
+          <div class="m-val" id="live-box-cnt">0</div>
+          <div class="m-foot" id="live-box-st">Zone status: Initializing</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Compliance Index</span><span>SLA</span></div>
+          <div class="m-val ok" id="live-comp-rate">100%</div>
+          <div class="m-foot">Real-time operational adherence</div>
+        </div>
+      </div>
+
+      <div class="cam-grid">
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id">CAM-01 // WAREHOUSE BAY</div>
+              <div class="cam-sub">Cardboard Box Counting &amp; Placement Zone Compliance</div>
+            </div>
+            <span id="lbadge-cam_gudang" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="viewport">
+            <img id="lfeed-cam_gudang" alt="CAM-01 Warehouse Bay" />
+            <div class="vp-hud">REC · CAM-01 // STORAGE_RACK_A</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="lmeta-cam_gudang">
+            <div class="t-cell"><div class="t-k">Box Count</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Zone Valid</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Misplaced</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Latency</div><div class="t-v">-</div></div>
+          </div>
+        </article>
+
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id">CAM-02 // WORKFLOOR SECTOR</div>
+              <div class="cam-sub">Hardhat &amp; High-Visibility Safety Vest Compliance</div>
+            </div>
+            <span id="lbadge-cam_apd" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="viewport">
+            <img id="lfeed-cam_apd" alt="CAM-02 Workfloor Sector" />
+            <div class="vp-hud">REC · CAM-02 // PPE_MANDATORY_ZONE</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="lmeta-cam_apd">
+            <div class="t-cell"><div class="t-k">Personnel</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Compliant</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Violations</div><div class="t-v">-</div></div>
+            <div class="t-cell"><div class="t-k">Latency</div><div class="t-v">-</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-ai" class="view">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 / MULTI-SCENARIO INFERENCE SANDBOX</div>
+          <h1 class="h-display">AI Vision Inspector</h1>
+        </div>
+        <div class="actions">
+          <span class="mono" style="color:var(--ink-3)">SELECT LIVE VIDEO STREAM PER CHANNEL</span>
+        </div>
+      </div>
+
+      <div class="cam-grid">
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id">CAM-01 // INVENTORY &amp; ZONE MODEL</div>
+              <div class="cam-sub">YOLOv8s-OIV7 ONNX + Shapely Polygon Rules</div>
+            </div>
+            <span id="abadge-cam_gudang" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="scenario-strip" id="pills-cam_gudang"></div>
+          <div class="viewport">
+            <img id="afeed-cam_gudang" alt="AI CAM-01" />
+            <div class="vp-hud">AI-STREAM // BOX + ZONE ENGINE</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="ameta-cam_gudang"></div>
+        </article>
+
+        <article class="cam-unit">
+          <div class="cam-bar">
+            <div>
+              <div class="cam-id">CAM-02 // PPE SAFETY MODEL</div>
+              <div class="cam-sub">YOLO-PPE ONNX — Hardhat &amp; Safety Vest Verification</div>
+            </div>
+            <span id="abadge-cam_apd" class="tag idle">INITIALIZING</span>
+          </div>
+          <div class="scenario-strip" id="pills-cam_apd"></div>
+          <div class="viewport">
+            <img id="afeed-cam_apd" alt="AI CAM-02" />
+            <div class="vp-hud">AI-STREAM // PPE COMPLIANCE ENGINE</div>
+            <span class="reticle r-tl"></span><span class="reticle r-tr"></span>
+            <span class="reticle r-bl"></span><span class="reticle r-br"></span>
+          </div>
+          <div class="telemetry-row" id="ameta-cam_apd"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-reports" class="view">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">03 / COMPLIANCE AUDIT &amp; INCIDENT ANALYTICS</div>
+          <h1 class="h-display">Violation Ledger</h1>
+        </div>
+        <div class="actions">
+          <select class="ctrl" id="f-cam" onchange="loadReports()">
+            <option value="">All Cameras</option>
+            <option value="cam_gudang">CAM-01 (Warehouse Bay)</option>
+            <option value="cam_apd">CAM-02 (Workfloor PPE)</option>
+          </select>
+          <select class="ctrl" id="f-type" onchange="loadReports()">
+            <option value="">All Incident Types</option>
+            <option value="APD_VIOLATION">PPE Violation</option>
+            <option value="PLACEMENT_MISPLACED">Zone Misplacement</option>
+          </select>
+          <button class="btn solid" onclick="exportCsv()">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="metric-cell">
+          <div class="m-top"><span>Total Violations</span><span>FILTERED</span></div>
+          <div class="m-val err" id="r-total">0</div>
+          <div class="m-foot">All recorded safety &amp; zone events</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>PPE Non-Compliance</span><span>SAFETY</span></div>
+          <div class="m-val err" id="r-apd">0</div>
+          <div class="m-foot">Missing Hardhat or Safety Vest</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Zone Misplacements</span><span>LOGISTICS</span></div>
+          <div class="m-val warn" id="r-place">0</div>
+          <div class="m-foot">Outside rack or in restricted aisle</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Compliance Rate</span><span>INDEX</span></div>
+          <div class="m-val ok" id="r-comp">100%</div>
+          <div class="m-foot">Verified adherent inspection ratio</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span class="block-title">Hourly Incident Distribution</span>
+          <span class="mono" style="color:var(--ink-3)">LOCAL FACILITY TIME</span>
+        </div>
+        <div class="block-body">
+          <div class="chart-grid" id="trend-chart"></div>
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--err)"></span>PPE Violation</span>
+            <span><span class="swatch" style="background:var(--warn)"></span>Zone Misplacement</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span class="block-title">Incident Evidence Log</span>
+          <span class="mono" style="color:var(--ink-3)">AUTO-CAPTURED SNAPSHOTS</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Channel</th>
+                <th>Incident Class</th>
+                <th>Status</th>
+                <th>Telemetry Detail</th>
+                <th>Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="rep-tbody">
+              <tr><td colspan="6" class="mono" style="color:var(--ink-3)">Loading incident records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-system" class="view">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">04 / EDGE COMPUTE &amp; NVR DIAGNOSTICS</div>
+          <h1 class="h-display">System Telemetry</h1>
+        </div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="metric-cell">
+          <div class="m-top"><span>NVR Core Status</span><span>INGEST</span></div>
+          <div class="m-val ok" id="sys-nvr">ONLINE</div>
+          <div class="m-foot">Hardware VAAPI video pipeline</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Detector Latency</span><span>OPENVINO</span></div>
+          <div class="m-val" id="sys-ov-ms">--</div>
+          <div class="m-foot">Edge NVR inference cycle</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Warehouse Model</span><span>ONNX</span></div>
+          <div class="m-val" style="font-size:20px;margin:22px 0 14px">yolov8s_oiv7</div>
+          <div class="m-foot">Box &amp; Polygon Zone Engine</div>
+        </div>
+        <div class="metric-cell">
+          <div class="m-top"><span>Safety Model</span><span>ONNX</span></div>
+          <div class="m-val" style="font-size:20px;margin:22px 0 14px">yolo_ppe</div>
+          <div class="m-foot">Hardhat &amp; Safety Vest Engine</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span class="block-title">Edge Server Endpoint Configuration</span>
+          <span class="mono" style="color:var(--ink-3)">CLOUDFLARE HTTPS TUNNEL / CUSTOM DOMAIN</span>
+        </div>
+        <div class="block-body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input type="url" class="ctrl" id="api-input" style="flex:1;min-width:280px" placeholder="https://your-backend-tunnel.trycloudflare.com" />
+          <button class="btn solid" onclick="saveApiBase()">Save &amp; Reconnect</button>
+          <button class="btn" onclick="resetApiBase()">Reset Default</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <span class="block-title">Channel Pipeline Diagnostics</span>
+          <span class="mono" style="color:var(--ink-3)">WHITE-LABEL CONFIG: config/zones.yaml</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Active Source</th>
+                <th>NVR Capture</th>
+                <th>AI Inference</th>
+                <th>Loaded Model</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="sys-tbody">
+              <tr><td colspan="6" class="mono" style="color:var(--ink-3)">Loading telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="snap-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <span class="block-title" id="modal-title">INCIDENT EVIDENCE SNAPSHOT</span>
+      <button class="btn" onclick="closeModal()">Close [ESC]</button>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="modal-img" alt="Incident Evidence" />
+    </div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+if(params.get('api')){
+  localStorage.setItem('vg_api_base', params.get('api').replace(/\/+$/, ''));
+}
+let API_BASE = (localStorage.getItem('vg_api_base') || window.VISIONGUARD_API || '').replace(/\/+$/, '');
+function apiUrl(path){ return API_BASE + path; }
+
+let DATASETS = {};
+let RAW_MODE = false;
+
+function initStreams(){
+  document.getElementById('api-input').value = API_BASE;
+  document.getElementById('lfeed-cam_gudang').src = apiUrl('/stream/cam_gudang?raw=' + (RAW_MODE ? 1 : 0));
+  document.getElementById('lfeed-cam_apd').src = apiUrl('/stream/cam_apd?raw=' + (RAW_MODE ? 1 : 0));
+  document.getElementById('afeed-cam_gudang').src = apiUrl('/stream/cam_gudang');
+  document.getElementById('afeed-cam_apd').src = apiUrl('/stream/cam_apd');
+}
+
+function saveApiBase(){
+  const val = document.getElementById('api-input').value.trim().replace(/\/+$/, '');
+  if(val){ localStorage.setItem('vg_api_base', val); } else { localStorage.removeItem('vg_api_base'); }
+  location.reload();
+}
+function resetApiBase(){
+  localStorage.removeItem('vg_api_base');
+  location.reload();
+}
+
+function updateClock(){
+  const d = new Date();
+  document.getElementById('utc-clock').textContent = d.toLocaleTimeString('en-GB', {hour12:false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+function switchView(id, btn){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id === 'reports') loadReports();
+  if(id === 'system') loadSystemHealth();
+}
+
+function toggleRawMode(){
+  RAW_MODE = !RAW_MODE;
+  document.getElementById('btn-raw-toggle').textContent = RAW_MODE ? 'Overlay: Raw NVR Feed' : 'Overlay: AI Active';
+  document.getElementById('lfeed-cam_gudang').src = apiUrl('/stream/cam_gudang?raw=' + (RAW_MODE ? 1 : 0) + '&t=' + Date.now());
+  document.getElementById('lfeed-cam_apd').src = apiUrl('/stream/cam_apd?raw=' + (RAW_MODE ? 1 : 0) + '&t=' + Date.now());
+}
+
+function renderPills(cam){
+  const info = DATASETS[cam] || {videos:[], active_source:'frigate'};
+  const box = document.getElementById('pills-'+cam);
+  if(!box) return;
+  const items = [{val:'frigate', label:'LIVE NVR'}].concat(
+    info.videos.map(v => ({val:'video:'+v, label:v.replace('.mp4','').toUpperCase()}))
+  );
+  box.innerHTML = items.map(it =>
+    `<button class="sc-btn ${info.active_source===it.val?'active':''}" onclick="switchSource('${cam}','${it.val}')">${it.label}</button>`
+  ).join('');
+}
+
+async function loadDatasets(){
+  try{
+    DATASETS = await (await fetch(apiUrl('/api/datasets'))).json();
+    renderPills('cam_gudang');
+    renderPills('cam_apd');
+  }catch(e){}
+}
+
+async function switchSource(cam, val){
+  await fetch(apiUrl(`/api/camera/${cam}/source`), {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({source:val})
+  });
+  if(DATASETS[cam]) DATASETS[cam].active_source = val;
+  renderPills(cam);
+}
+
+function statusMeta(st){
+  if(st === 'VALID') return {cls:'tag ok', txt:'ZONE VALID'};
+  if(st === 'COMPLIANT') return {cls:'tag ok', txt:'PPE COMPLIANT'};
+  if(st === 'MISPLACED') return {cls:'tag err', txt:'MISPLACED'};
+  if(st === 'APD_VIOLATION') return {cls:'tag err', txt:'PPE VIOLATION'};
+  return {cls:'tag idle', txt: st || 'STANDBY'};
+}
+
+function fmtTime(iso){
+  try{ return new Date(iso).toLocaleString('en-GB', {hour12:false}); }catch(e){ return iso; }
+}
+
+function openModal(url, title){
+  document.getElementById('modal-img').src = url;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('snap-modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('snap-modal').classList.remove('open'); }
+
+function exportCsv(){
+  const c = document.getElementById('f-cam').value;
+  const t = document.getElementById('f-type').value;
+  window.location.href = apiUrl(`/api/reports/export.csv?camera=${encodeURIComponent(c)}&event_type=${encodeURIComponent(t)}`);
+}
+
+async function loadReports(){
+  try{
+    const c = document.getElementById('f-cam')?.value || '';
+    const t = document.getElementById('f-type')?.value || '';
+    const r = await (await fetch(apiUrl(`/api/reports/summary?camera=${encodeURIComponent(c)}&event_type=${encodeURIComponent(t)}`))).json();
+
+    document.getElementById('r-total').textContent = r.total_violations;
+    document.getElementById('r-apd').textContent = r.apd_violations;
+    document.getElementById('r-place').textContent = r.placement_violations;
+    document.getElementById('r-comp').textContent = r.compliance_rate_pct + '%';
+    document.getElementById('live-total-viol').textContent = r.total_violations;
+    document.getElementById('live-comp-rate').textContent = r.compliance_rate_pct + '%';
+
+    const cw = document.getElementById('trend-chart');
+    const trend = r.trend || [];
+    if(!trend.length){
+      cw.innerHTML = '<div class="mono" style="color:var(--ink-3);margin:auto">NO VIOLATION DATA IN CURRENT WINDOW</div>';
+    } else {
+      const maxV = Math.max(...trend.map(x => x.total), 1);
+      cw.innerHTML = trend.map(x => {
+        const hApd = Math.round((x.apd / maxV) * 136);
+        const hPlc = Math.round((x.placement / maxV) * 136);
+        return `<div class="bar-col">
+          <div class="bar-val">${x.total}</div>
+          <div class="bar-stack">
+            ${hApd ? `<div class="bar-apd" style="height:${hApd}px" title="PPE Violations: ${x.apd}"></div>` : ''}
+            ${hPlc ? `<div class="bar-plc" style="height:${hPlc}px" title="Zone Misplacements: ${x.placement}"></div>` : ''}
+          </div>
+          <div class="bar-lbl">${x.label}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const tb = document.getElementById('rep-tbody');
+    const evs = r.events || [];
+    if(!evs.length){
+      tb.innerHTML = '<tr><td colspan="6" class="mono" style="color:var(--ink-3)">No incidents match the active filter.</td></tr>';
+    } else {
+      tb.innerHTML = evs.map(e => {
+        const sum = e.summary || {};
+        const det = Array.isArray(sum.details) ? sum.details.join(' · ') : (sum.per_class ? JSON.stringify(sum.per_class) : '—');
+        const clsLbl = e.event_type === 'APD_VIOLATION' ? 'PPE Safety Violation' : 'Zone Placement Violation';
+        const chLbl = e.camera === 'cam_gudang' ? 'CAM-01 // WAREHOUSE' : 'CAM-02 // WORKFLOOR';
+        const sm = statusMeta(e.status);
+        const snapUrl = apiUrl(e.snapshot);
+        return `<tr>
+          <td class="mono">${fmtTime(e.timestamp)}</td>
+          <td class="mono">${chLbl}</td>
+          <td><strong>${clsLbl}</strong></td>
+          <td><span class="${sm.cls}">${sm.txt}</span></td>
+          <td class="mono" style="color:var(--ink-2)">${det}</td>
+          <td><button class="btn" onclick="openModal('${snapUrl}','${clsLbl.toUpperCase()} — ${chLbl}')">Inspect</button></td>
+        </tr>`;
+      }).join('');
+    }
+  }catch(e){}
+}
+
+async function loadSystemHealth(){
+  try{
+    const [st, nvr] = await Promise.all([
+      fetch(apiUrl('/api/status')).then(r=>r.json()),
+      fetch(apiUrl('/api/nvr/health')).then(r=>r.json()),
+    ]);
+    const el = document.getElementById('sys-nvr');
+    el.textContent = nvr.nvr_online ? 'ONLINE' : 'OFFLINE';
+    el.className = 'm-val ' + (nvr.nvr_online ? 'ok' : 'err');
+    const ov = nvr.detectors?.ov?.inference_speed;
+    document.getElementById('sys-ov-ms').textContent = ov ? ov + ' ms' : '—';
+    const tb = document.getElementById('sys-tbody');
+    tb.innerHTML = Object.entries(st.cameras || {}).map(([k, v]) => {
+      const ncam = nvr.cameras?.[k] || {};
+      const sm = statusMeta(v.status);
+      return `<tr>
+        <td class="mono"><strong>${k === 'cam_gudang' ? 'CAM-01 // WAREHOUSE' : 'CAM-02 // WORKFLOOR'}</strong></td>
+        <td class="mono">${v.source}</td>
+        <td class="mono">${ncam.camera_fps ?? '—'} FPS</td>
+        <td class="mono">${v.inference_ms} ms</td>
+        <td class="mono">${v.model || '—'}</td>
+        <td><span class="${sm.cls}">${sm.txt}</span></td>
+      </tr>`;
+    }).join('');
+  }catch(e){}
+}
+
+async function refreshLive(){
+  try{
+    const s = await (await fetch(apiUrl('/api/status'))).json();
+    document.getElementById('engine-pill').innerHTML = '<span class="pulse"></span>ENGINE ONLINE';
+    document.getElementById('engine-pill').style.color = 'var(--ok)';
+    if(s.branding){
+      document.getElementById('brand-name').textContent = s.branding.product_name || 'VISIONGUARD';
+      document.getElementById('brand-sub').textContent = s.branding.tagline || 'AUTONOMOUS INDUSTRIAL VISION OS';
+      document.title = (s.branding.product_name || 'VISIONGUARD') + ' — ' + (s.branding.tagline || '');
+    }
+    const cams = s.cameras || {};
+    const cnt = Object.keys(cams).length;
+    document.getElementById('live-cams').textContent = String(cnt).padStart(2, '0');
+
+    for(const [k, v] of Object.entries(cams)){
+      const sm = statusMeta(v.status);
+      for(const p of ['l', 'a']){
+        const b = document.getElementById(p+'badge-'+k);
+        const m = document.getElementById(p+'meta-'+k);
+        if(b){ b.textContent = sm.txt; b.className = sm.cls; }
+        if(m){
+          if(v.mode === 'inventory_placement'){
+            m.innerHTML = `
+              <div class="t-cell"><div class="t-k">Box Count</div><div class="t-v">${v.smoothed_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">Zone Valid</div><div class="t-v">${v.valid_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">Misplaced</div><div class="t-v">${v.misplaced_count??0}</div></div>
+              <div class="t-cell"><div class="t-k">Inference</div><div class="t-v">${v.inference_ms} ms</div></div>`;
+          } else {
+            m.innerHTML = `
+              <div class="t-cell"><div class="t-k">Personnel</div><div class="t-v">${v.persons_total??0}</div></div>
+              <div class="t-cell"><div class="t-k">Compliant</div><div class="t-v">${v.compliant_persons??0}</div></div>
+              <div class="t-cell"><div class="t-k">Violations</div><div class="t-v">${v.violating_persons??0}</div></div>
+              <div class="t-cell"><div class="t-k">Inference</div><div class="t-v">${v.inference_ms} ms</div></div>`;
+          }
+        }
+      }
+    }
+    if(cams.cam_gudang){
+      document.getElementById('live-box-cnt').textContent = cams.cam_gudang.smoothed_count ?? 0;
+      document.getElementById('live-box-st').textContent = 'Zone status: ' + statusMeta(cams.cam_gudang.status).txt;
+    }
+  }catch(e){
+    document.getElementById('engine-pill').innerHTML = 'BACKEND UNREACHABLE';
+    document.getElementById('engine-pill').style.color = 'var(--err)';
+  }
+}
+
+initStreams();
+loadDatasets();
+refreshLive();
+loadReports();
+setInterval(refreshLive, 2000);
+setInterval(loadReports, 8000);
+</script>
+</body>
+</html>
