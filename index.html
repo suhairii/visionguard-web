@@ -444,8 +444,20 @@
             <span class="block-title" data-i18n="ze_layers_title">Active Zone Layers</span>
           </div>
           <div class="block-body">
+            <div id="ze-add-box" style="display:flex;flex-direction:column;gap:8px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)">
+              <input type="text" class="ctrl" id="ze-new-name" placeholder="Zone name (e.g. RACK_WEST)" style="width:100%" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <select class="ctrl" id="ze-new-kind" style="flex:1">
+                  <option value="allowed" data-i18n="ze_opt_allowed">Allowed Zone (Green)</option>
+                  <option value="forbidden" data-i18n="ze_opt_forbidden">Forbidden Zone (Red)</option>
+                </select>
+                <button class="btn solid" onclick="addNewZone()" data-i18n="btn_add_zone">+ Add Zone</button>
+              </div>
+            </div>
             <div class="ze-list" id="ze-layer-list"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" onclick="addPointToActive()" data-i18n="btn_add_pt">+ Point</button>
+              <button class="btn" onclick="removePointFromActive()" data-i18n="btn_rem_pt">- Point</button>
               <button class="btn" onclick="resetActivePoly()" data-i18n="btn_reset_rect">Reset Rectangle</button>
             </div>
             <p class="mono" style="font-size:11px;color:var(--ink-2);line-height:1.6;margin-top:16px" data-i18n="ze_help">
@@ -637,7 +649,7 @@ const I18N = {
     eyebrow_ai:"02 / MULTI-SCENARIO INFERENCE SANDBOX", title_ai:"AI Vision Inspector", hint_select_vid:"SELECT LIVE VIDEO STREAM PER CHANNEL",
     ai_cam1_sub:"Objects365 End-to-End Transformer + Shapely Polygon Rules", ai_cam2_sub:"Hardhat & Safety Vest Verification",
     eyebrow_zones:"03 / INTERACTIVE POLYGON CALIBRATION", title_zones:"Interactive Zone Editor",
-    btn_refresh_frame:"Refresh Frame", btn_save_zones:"Save & Hot-Reload", btn_reset_rect:"Reset Rectangle",
+    btn_refresh_frame:"Refresh Frame", btn_save_zones:"Save & Hot-Reload", btn_reset_rect:"Reset Rectangle", btn_add_zone:"+ Add Zone", btn_add_pt:"+ Point", btn_rem_pt:"- Point", ze_opt_allowed:"Allowed Zone (Green)", ze_opt_forbidden:"Forbidden Zone (Red)",
     ze_canvas_title:"Drag Corner Handles To Reshape Zone Polygon", ze_layers_title:"Active Zone Layers",
     ze_help:"Click and drag any square handle on the canvas to calibrate the boundary. Changes apply immediately to live AI inference without restarting the server.",
     ze_saved:"Zones saved & hot-reloaded to live AI engine.", ze_err:"Failed to save zones: ",
@@ -674,7 +686,7 @@ const I18N = {
     eyebrow_ai:"02 / SANDBOX INFERENSI MULTI-SKENARIO", title_ai:"AI Vision Inspector", hint_select_vid:"PILIH STREAM VIDEO LIVE PER KAMERA",
     ai_cam1_sub:"Transformer Objects365 End-to-End + Aturan Poligon Shapely", ai_cam2_sub:"Verifikasi Helm & Rompi Keselamatan",
     eyebrow_zones:"03 / KALIBRASI POLIGON INTERAKTIF", title_zones:"Editor Zona Interaktif",
-    btn_refresh_frame:"Muat Ulang Frame", btn_save_zones:"Simpan & Terapkan Live", btn_reset_rect:"Reset Persegi",
+    btn_refresh_frame:"Muat Ulang Frame", btn_save_zones:"Simpan & Terapkan Live", btn_reset_rect:"Reset Persegi", btn_add_zone:"+ Tambah Zona", btn_add_pt:"+ Titik", btn_rem_pt:"- Titik", ze_opt_allowed:"Zona Diizinkan (Hijau)", ze_opt_forbidden:"Zona Terlarang (Merah)",
     ze_canvas_title:"Tarik Titik Sudut Untuk Mengubah Bentuk Poligon Zona", ze_layers_title:"Daftar Layer Zona Aktif",
     ze_help:"Klik dan tarik titik kotak pada kanvas untuk mengatur batas zona. Perubahan langsung aktif di deteksi AI live tanpa restart server.",
     ze_saved:"Zona tersimpan & langsung aktif di engine AI live.", ze_err:"Gagal menyimpan zona: ",
@@ -853,18 +865,82 @@ function refreshZoneFrame(){
 }
 
 function renderZoneLayers(){
+  const addBox = document.getElementById('ze-add-box');
+  if(addBox && ZE_DATA) addBox.style.display = ZE_DATA.mode === 'inventory_placement' ? 'flex' : 'none';
   const box = document.getElementById('ze-layer-list');
   box.innerHTML = ZE_LAYERS.map((L, i) => `
     <div class="ze-item ${i===ZE_ACTIVE?'active':''}" onclick="ZE_ACTIVE=${i};renderZoneLayers();drawZoneCanvas()">
       <span><span class="ze-dot" style="background:${L.color}"></span>${L.name}</span>
-      <span style="color:var(--ink-3)">${L.points.length} PTS</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span style="color:var(--ink-3)">${L.points.length} PTS</span>
+        ${ZE_DATA && ZE_DATA.mode === 'inventory_placement' ? `<button class="btn" style="padding:2px 7px;font-size:10px" onclick="event.stopPropagation();deleteZone(${i})" title="Delete">×</button>` : ''}
+      </span>
     </div>`).join('');
+}
+
+function addNewZone(){
+  if(!ZE_DATA || ZE_DATA.mode !== 'inventory_placement') return;
+  const nameInput = document.getElementById('ze-new-name');
+  const kind = document.getElementById('ze-new-kind').value;
+  const rawName = (nameInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
+  const name = rawName || ((kind === 'allowed' ? 'ZONE_ALLOWED_' : 'ZONE_FORBIDDEN_') + (ZE_LAYERS.length + 1));
+  const color = kind === 'allowed' ? '#10B981' : '#EF4444';
+  const off = (ZE_LAYERS.length % 4) * 0.04;
+  ZE_LAYERS.push({
+    kind,
+    idx: ZE_LAYERS.length,
+    name,
+    color,
+    points: [
+      [Number((0.25 + off).toFixed(4)), Number((0.25 + off).toFixed(4))],
+      [Number((0.55 + off).toFixed(4)), Number((0.25 + off).toFixed(4))],
+      [Number((0.55 + off).toFixed(4)), Number((0.55 + off).toFixed(4))],
+      [Number((0.25 + off).toFixed(4)), Number((0.55 + off).toFixed(4))]
+    ]
+  });
+  nameInput.value = '';
+  ZE_ACTIVE = ZE_LAYERS.length - 1;
+  renderZoneLayers();
+  drawZoneCanvas();
+}
+
+function deleteZone(idx){
+  if(ZE_LAYERS.length <= 1) return;
+  ZE_LAYERS.splice(idx, 1);
+  ZE_ACTIVE = Math.max(0, Math.min(ZE_ACTIVE, ZE_LAYERS.length - 1));
+  renderZoneLayers();
+  drawZoneCanvas();
+}
+
+function addPointToActive(){
+  const L = ZE_LAYERS[ZE_ACTIVE];
+  if(!L || L.points.length < 3) return;
+  let bestI = 0, bestLen = -1;
+  for(let i = 0; i < L.points.length; i++){
+    const a = L.points[i], b = L.points[(i + 1) % L.points.length];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if(d > bestLen){ bestLen = d; bestI = i; }
+  }
+  const a = L.points[bestI], b = L.points[(bestI + 1) % L.points.length];
+  const mid = [Number(((a[0] + b[0]) / 2).toFixed(4)), Number(((a[1] + b[1]) / 2).toFixed(4))];
+  L.points.splice(bestI + 1, 0, mid);
+  renderZoneLayers();
+  drawZoneCanvas();
+}
+
+function removePointFromActive(){
+  const L = ZE_LAYERS[ZE_ACTIVE];
+  if(!L || L.points.length <= 3) return;
+  L.points.pop();
+  renderZoneLayers();
+  drawZoneCanvas();
 }
 
 function resetActivePoly(){
   const L = ZE_LAYERS[ZE_ACTIVE];
   if(!L) return;
   L.points = [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]];
+  renderZoneLayers();
   drawZoneCanvas();
 }
 
@@ -932,6 +1008,7 @@ function drawZoneCanvas(){
   function onUp(){ ZE_DRAG = null; }
   cv.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
   cv.addEventListener('touchstart', onDown, {passive:false}); window.addEventListener('touchmove', onMove, {passive:false}); window.addEventListener('touchend', onUp);
+  cv.addEventListener('dblclick', e => { const L = ZE_LAYERS[ZE_ACTIVE]; if(!L) return; const [nx, ny] = getNorm(e); L.points.push([Number(nx.toFixed(4)), Number(ny.toFixed(4))]); renderZoneLayers(); drawZoneCanvas(); });
 })();
 
 async function saveZones(){
